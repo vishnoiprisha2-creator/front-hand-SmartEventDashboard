@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Event Dashboard</title>
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            background:linear-gradient(rgb(227, 194, 233),rgb(147, 188, 235)) ;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .main-div{
+            display: flex;
+            gap: 20px;
+            width: 90vw;
+            padding: 20px;
+        }
+
+        h1{
+            text-align: center;
+            color: #333;
+        }
+
+        #add-event-container, #my-event-container{
+            background:linear-gradient(to left,rgb(97, 97, 180), rgb(216, 135, 233));
+            width: 50%;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 40px;
+            box-shadow: 0 2px 5px rgba(219, 123, 14, 0.1);
+        }
+
+        /* DOM Manipulation Demo Container */
+        #demo-container {
+           background:linear-gradient(to left,rgb(45, 45, 138), rgb(76, 186, 148), rgb(216, 135, 233));
+            color: rgb(27, 19, 19);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            min-height: 100px;
+            text-align: center;
+            width: 90vw;
+        }
+
+        #demo-output {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        form label{
+            display: block;
+            margin-top: 10px;
+        }
+
+        form input, form select, form textarea{
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 5%;
+            border: 1px solid #42c2e282;
+        }
+        form button{
+            margin-top: 15px;
+            padding: 10px 15px;
+            background:linear-gradient(pink,rgb(156, 95, 104));
+            color: rgb(1, 5, 19);
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        form button:hover{
+            background-color: #061009;
+        }
+
+        #all-events-container > div{
+            background:linear-gradient(to left,rgb(45, 45, 138), rgb(78, 186, 148));
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            position: relative;
+            color: white;
+        }
+
+        .delete-btn{
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e17676;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete-btn:hover{
+            background: #ce7070;
+        }
+
+        .controls{
+            margin-bottom: 20px;
+        }
+
+        .controls button{
+            margin-right: 10px;
+            padding: 8px 15px;
+            background:linear-gradient((pink,rgb(117, 59, 69)));
+            color: rgb(1, 5, 19);
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .controls button:hover{
+            background:linear-gradient((pink,rgb(117, 59, 69)));
+        }
+
+        .no-events{
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Smart Event Dashboard</h1>
+
+    <div class="main-div">
+        <div id="add-event-container">
+            <h3>Add New Event</h3>
+            <form id="eventForm">
+                <label for="eventTitle">Event Title:</label>
+                <input type="text" id="eventTitle" required>
+
+                <label for="eventDate">Event Date:</label>
+                <input type="date" id="eventDate" required>
+
+                <label for="eventCategory">Event Category:</label>
+                <select id="eventCategory" required>
+                    <option value="">Select Category</option>
+                    <option value="conference">Conference</option>
+                    <option value="workshop">Workshop</option>
+                    <option value="webinar">Webinar</option>
+                    <option value="meetup">Meetup</option>
+                    <option value="social">Social</option>
+                </select>
+
+                <label for="eventDescription">Event Description:</label>
+                <textarea id="eventDescription" rows="4"></textarea>
+
+                <button type="submit">Add Event</button>
+            </form>
+        </div>
+
+        <div id="my-event-container">
+            <h3>My Events</h3>
+            <div class="controls">
+                <button id="clearBtn">Clear All Events</button>
+                <button id="addSampleEvent">Add Sample Event</button>
+            </div>
+
+            <div id="all-events-container">
+                <div class="no-events">No Events Yet</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOM Manipulation Demo Container (Auto Works!) -->
+    <div id="demo-container">
+        <h3> DOM Manipulation Demo</h3>
+
+        <div id="demo-output"> YOU PASSED:</div>
+    </div>
+
+    <script>
+        // Get DOM elements
+        let form = document.getElementById('eventForm');
+        let eventTitle = document.getElementById('eventTitle');
+        let eventDate = document.getElementById('eventDate');
+        let eventCategory = document.getElementById('eventCategory');
+        let eventDescription = document.getElementById('eventDescription');
+        let eventsContainer = document.getElementById('all-events-container');
+        let clearBtn = document.getElementById('clearBtn');
+        let addSampleBtn = document.getElementById('addSampleEvent');
+        let demoOutput = document.getElementById('demo-output');
+        let demoContainer = document.getElementById('demo-container');
+
+        let events = [];
+        let eventId = 0;
+        let lastInteractedElement = null;
+
+        // Add new event
+        function addEvent(event) {
+            event.preventDefault();
+            
+            const newEvent = {
+                id: eventId++,
+                title: eventTitle.value,
+                date: eventDate.value,
+                category: eventCategory.value,
+                description: eventDescription.value
+            };
+
+            events.push(newEvent);
+            form.reset();
+            renderEvents();
+        }
+
+        // Render all events
+        function renderEvents() {
+            if (events.length === 0) {
+                eventsContainer.innerHTML = '<div class="no-events">No Events Yet</div>';
+                return;
+            }
+
+            eventsContainer.innerHTML = events.map(event => `
+                <div>
+                    <button class="delete-btn" data-id="${event.id}">X</button>
+                    <h4>${event.title}</h4>
+                    <span><strong>Date:</strong> ${event.date}</span><br>
+                    <span><strong>Category:</strong> ${event.category}</span>
+                    <p>${event.description}</p>
+                </div>
+            `).join('');
+        }
+
+        // Clear all events
+        function clearAllEvents() {
+            events = [];
+            renderEvents();
+        }
+
+        // Delete single event (Event Delegation)
+        function handleDelete(event) {
+            if (event.target.classList.contains('delete-btn')) {
+                const eventId = parseInt(event.target.dataset.id);
+                events = events.filter(event => event.id !== eventId);
+                renderEvents();
+            }
+        }
+
+        // Add sample event
+        function addSampleEvent() {
+            eventTitle.value = "Sample Conference";
+            eventDate.value = "2026-03-15";
+            eventCategory.value = "conference";
+            eventDescription.value = "This is a sample event for testing dashboard functionality.";
+            
+            form.dispatchEvent(new Event('submit', { bubbles: true }));
+        }
+
+        // DOM MANIPULATION DEMO 
+        function demoDOMManipulation(activeElement = null) {
+            const focusedElement = activeElement || document.activeElement || lastInteractedElement;
+            if (!focusedElement) return;
+            
+            const tagName = focusedElement.tagName.toLowerCase();
+            const elementId = focusedElement.id || 'no-id';
+            const elementValue = focusedElement.value ? 
+                focusedElement.value.substring(0, 25) + (focusedElement.value.length > 25 ? '...' : '') : 
+                'empty';
+            
+            demoOutput.textContent = ` Live: ${tagName.toUpperCase()}#${elementId} | "${elementValue}"`;
+            
+            // Smooth animation feedback
+            demoContainer.style.transform = 'scale(1.02)';
+            demoContainer.style.transition = 'transform 0.3s ease';
+            setTimeout(() => {
+                demoContainer.style.transform = 'scale(1)';
+            }, 300);
+            
+            lastInteractedElement = focusedElement;
+        }
+
+        ['eventTitle', 'eventDate', 'eventCategory', 'eventDescription'].forEach(id => {
+            const element = document.getElementById(id);
+            element.addEventListener('input', demoDOMManipulation);
+            element.addEventListener('focus', () => demoDOMManipulation(element));
+            element.addEventListener('blur', () => demoDOMManipulation(element));
+        });
+
+        // Event Listeners
+        form.addEventListener('submit', addEvent);
+        clearBtn.addEventListener('click', clearAllEvents);
+        addSampleBtn.addEventListener('click', addSampleEvent);
+        eventsContainer.addEventListener('click', handleDelete);
+
+        // Initial render
+        renderEvents();
+    </script>
+</body>
+</html>
